@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSYCHMIND — Gamified Psychology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=Space+Mono:wght@400;700&family=Bricolage+Grotesque:wght@200;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F0EDE6;
+  --bg2: #E8E4DA;
+  --surface: #FFFFFF;
+  --text: #1A1816;
+  --text2: #5A5650;
+  --text3: #9A9590;
+  --accent: #FF3F1F;
+  --accent2: #FFD600;
+  --accent3: #00E5A0;
+  --accent4: #7B61FF;
+  --accent5: #FF6B9D;
+  --border: rgba(26,24,22,0.12);
+  --card-shadow: 0 4px 40px rgba(26,24,22,0.10);
+  --glow: 0 0 60px rgba(255,63,31,0.2);
+}
+[data-theme="dark"] {
+  --bg: #0E0D0C;
+  --bg2: #1A1816;
+  --surface: #201E1C;
+  --text: #F0EDE6;
+  --text2: #A09990;
+  --text3: #5A5650;
+  --accent: #FF5C3A;
+  --accent2: #FFD600;
+  --accent3: #00E5A0;
+  --accent4: #9B87FF;
+  --accent5: #FF85B3;
+  --border: rgba(240,237,230,0.10);
+  --card-shadow: 0 4px 60px rgba(0,0,0,0.4);
+  --glow: 0 0 80px rgba(255,92,58,0.15);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  font-family:'Bricolage Grotesque',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  transition:background .4s,color .4s;
+}
+::selection{background:var(--accent);color:#fff}
+
+/* ─── CURSOR ─── */
+.cursor{position:fixed;pointer-events:none;z-index:9999;mix-blend-mode:difference}
+.cursor-dot{width:8px;height:8px;background:#fff;border-radius:50%;position:fixed;transform:translate(-50%,-50%);transition:transform .1s}
+.cursor-ring{width:40px;height:40px;border:2px solid #fff;border-radius:50%;position:fixed;transform:translate(-50%,-50%);transition:transform .15s,width .2s,height .2s;opacity:.6}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:1rem 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+  backdrop-filter:blur(20px);
+  background:rgba(var(--bg-rgb,240,237,230),.8);
+  border-bottom:1px solid var(--border);
+  transition:background .4s;
+}
+.nav-logo{
+  font-family:'Syne',sans-serif;
+  font-weight:900;font-size:1.4rem;
+  letter-spacing:-1px;
+  background:linear-gradient(135deg,var(--accent),var(--accent4));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.nav-actions{display:flex;gap:1rem;align-items:center}
+.theme-btn{
+  width:44px;height:44px;border-radius:50%;
+  background:var(--surface);border:1.5px solid var(--border);
+  cursor:pointer;font-size:1.2rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .2s,background .3s;
+  color:var(--text);
+}
+.theme-btn:hover{transform:rotate(180deg) scale(1.1)}
+
+/* ─── PARALLAX HERO ─── */
+#hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  padding:6rem 2rem 4rem;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 50%, rgba(123,97,255,.12) 0%, transparent 70%),
+             radial-gradient(ellipse 40% 40% at 80% 20%, rgba(255,63,31,.10) 0%, transparent 60%),
+             radial-gradient(ellipse 50% 50% at 20% 80%, rgba(0,229,160,.08) 0%, transparent 60%);
+  animation:bgPulse 8s ease-in-out infinite alternate;
+}
+@keyframes bgPulse{
+  0%{opacity:.6;transform:scale(1)}
+  100%{opacity:1;transform:scale(1.05)}
+}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(60px);
+  animation:orbFloat 12s ease-in-out infinite;
+}
+.orb1{width:400px;height:400px;background:rgba(123,97,255,.15);top:-100px;right:-80px;animation-delay:0s}
+.orb2{width:300px;height:300px;background:rgba(255,63,31,.12);bottom:-50px;left:-60px;animation-delay:-4s}
+.orb3{width:250px;height:250px;background:rgba(0,229,160,.10);top:40%;left:10%;animation-delay:-8s}
+@keyframes orbFloat{
+  0%,100%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(30px,-40px) scale(1.1)}
+  66%{transform:translate(-20px,20px) scale(.9)}
+}
+.hero-tag{
+  font-family:'Space Mono',monospace;
+  font-size:.75rem;letter-spacing:3px;text-transform:uppercase;
+  color:var(--accent);
+  background:rgba(255,63,31,.1);
+  padding:.4rem 1rem;border-radius:50px;
+  margin-bottom:1.5rem;
+  border:1px solid rgba(255,63,31,.2);
+  animation:fadeSlideUp .8s ease both;
+}
+.hero-title{
+  font-family:'Syne',sans-serif;
+  font-weight:900;
+  font-size:clamp(3.5rem,10vw,8rem);
+  line-height:.95;
+  letter-spacing:-4px;
+  text-align:center;
+  margin-bottom:1rem;
+  animation:fadeSlideUp .8s .1s ease both;
+}
+.hero-title .line1{display:block;color:var(--text)}
+.hero-title .line2{
+  display:block;
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent4) 50%,var(--accent5) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-sub{
+  font-size:1.15rem;color:var(--text2);max-width:520px;
+  text-align:center;line-height:1.7;
+  margin-bottom:2.5rem;
+  animation:fadeSlideUp .8s .2s ease both;
+}
+@keyframes fadeSlideUp{
+  from{opacity:0;transform:translateY(30px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.hero-cta{
+  display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;
+  animation:fadeSlideUp .8s .3s ease both;
+}
+.btn-primary{
+  padding:.9rem 2.2rem;
+  background:var(--accent);color:#fff;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;
+  border:none;border-radius:50px;cursor:pointer;
+  transition:transform .2s,box-shadow .2s;
+  box-shadow:0 4px 20px rgba(255,63,31,.3);
+  letter-spacing:-.3px;
+}
+.btn-primary:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 8px 30px rgba(255,63,31,.4)}
+.btn-secondary{
+  padding:.9rem 2.2rem;
+  background:transparent;color:var(--text);
+  font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;
+  border:2px solid var(--border);border-radius:50px;cursor:pointer;
+  transition:transform .2s,background .2s,border-color .2s;
+}
+.btn-secondary:hover{background:var(--surface);transform:translateY(-3px);border-color:var(--text)}
+
+/* ─── FLOATING STATS ─── */
+.stats-strip{
+  display:flex;gap:2rem;margin-top:4rem;flex-wrap:wrap;justify-content:center;
+  animation:fadeSlideUp .8s .5s ease both;
+}
+.stat-pill{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:50px;padding:.6rem 1.4rem;
+  display:flex;align-items:center;gap:.6rem;
+  font-size:.85rem;
+  box-shadow:var(--card-shadow);
+}
+.stat-dot{width:8px;height:8px;border-radius:50%;background:var(--accent3);animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ─── FLOATING CARDS (PARALLAX) ─── */
+.float-card{
+  position:absolute;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;padding:.8rem 1.2rem;
+  font-size:.8rem;box-shadow:var(--card-shadow);
+  pointer-events:none;
+  display:flex;align-items:center;gap:.5rem;
+  white-space:nowrap;
+}
+.float-card-1{top:15%;left:4%;animation:floatCard1 6s ease-in-out infinite}
+.float-card-2{top:20%;right:3%;animation:floatCard2 7s ease-in-out infinite .5s}
+.float-card-3{bottom:20%;left:6%;animation:floatCard1 8s ease-in-out infinite 1s}
+.float-card-4{bottom:25%;right:5%;animation:floatCard2 6.5s ease-in-out infinite 2s}
+@keyframes floatCard1{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+@keyframes floatCard2{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
+.card-emoji{font-size:1.2rem}
+
+/* ─── SECTION ─── */
+.section{padding:6rem 2rem;max-width:1100px;margin:0 auto}
+.section-header{text-align:center;margin-bottom:3.5rem}
+.section-tag{
+  font-family:'Space Mono',monospace;
+  font-size:.7rem;letter-spacing:3px;text-transform:uppercase;
+  color:var(--text3);margin-bottom:.8rem;display:block;
+}
+.section-title{
+  font-family:'Syne',sans-serif;
+  font-weight:800;font-size:clamp(2rem,5vw,3.2rem);
+  letter-spacing:-2px;line-height:1.1;
+}
+.section-title .highlight{
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+/* ─── QUOTE OF THE DAY ─── */
+#qotd-section{
+  background:var(--bg2);
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  overflow:hidden;position:relative;
+}
+.qotd-inner{
+  max-width:900px;margin:0 auto;
+  padding:5rem 2rem;
+  position:relative;z-index:1;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+}
+.qotd-label{
+  font-family:'Space Mono',monospace;
+  font-size:.7rem;letter-spacing:4px;color:var(--accent4);
+  text-transform:uppercase;margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:.7rem;
+}
+.qotd-label::before,.qotd-label::after{content:'';flex:1;height:1px;background:var(--accent4);opacity:.3;width:40px}
+.qotd-text{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(1.5rem,3.5vw,2.4rem);
+  font-weight:800;
+  line-height:1.3;
+  letter-spacing:-1px;
+  margin-bottom:1.5rem;
+  color:var(--text);
+}
+.qotd-text span{
+  background:linear-gradient(135deg,var(--accent4),var(--accent5));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.qotd-source{font-size:.9rem;color:var(--text3);font-family:'Space Mono',monospace}
+.qotd-nav{display:flex;gap:1rem;margin-top:2rem}
+.qotd-btn{
+  width:44px;height:44px;border-radius:50%;
+  background:var(--surface);border:1.5px solid var(--border);
+  cursor:pointer;font-size:1.1rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .2s,background .2s;color:var(--text);
+}
+.qotd-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);transform:scale(1.1)}
+.qotd-bg-text{
+  position:absolute;
+  font-family:'Syne',sans-serif;font-weight:900;
+  font-size:18rem;line-height:1;
+  color:var(--text);opacity:.025;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;white-space:nowrap;
+  letter-spacing:-10px;
+}
+
+/* ─── RAPID FIRE GAME ─── */
+#rapidfire{background:var(--bg)}
+.game-arena{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:28px;
+  overflow:hidden;
+  box-shadow:var(--card-shadow);
+  position:relative;
+}
+.game-header{
+  padding:1.5rem 2rem;
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;
+}
+.game-title-small{
+  font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;
+}
+.rf-stats{display:flex;gap:1.5rem;align-items:center}
+.rf-stat{
+  display:flex;flex-direction:column;align-items:center;
+  font-size:.75rem;color:var(--text3);font-family:'Space Mono',monospace;
+}
+.rf-stat-val{font-size:1.3rem;font-weight:700;color:var(--text);font-family:'Syne',sans-serif;line-height:1.1}
+#timer-bar-wrap{position:relative;height:6px;background:var(--bg2);border-radius:3px;overflow:hidden;margin-bottom:.3rem}
+#timer-bar{height:100%;background:linear-gradient(90deg,var(--accent3),var(--accent2));border-radius:3px;transition:width .1s linear;width:100%}
+.game-body{padding:2.5rem 2rem;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.q-number{
+  font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:2px;color:var(--text3);
+  text-transform:uppercase;margin-bottom:1rem;
+}
+.q-text{
+  font-family:'Syne',sans-serif;font-weight:700;
+  font-size:clamp(1.1rem,2.5vw,1.6rem);
+  text-align:center;line-height:1.4;letter-spacing:-.5px;
+  margin-bottom:2rem;max-width:600px;
+}
+.options-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:.9rem;width:100%;max-width:600px;
+}
+.option-btn{
+  padding:1rem 1.2rem;
+  background:var(--bg);
+  border:2px solid var(--border);
+  border-radius:14px;cursor:pointer;
+  font-size:.92rem;font-weight:600;text-align:left;
+  transition:all .15s;color:var(--text);
+  position:relative;overflow:hidden;
+  font-family:'Bricolage Grotesque',sans-serif;
+  line-height:1.4;
+}
+.option-btn::before{
+  content:'';position:absolute;inset:0;
+  background:var(--accent);opacity:0;transition:opacity .15s;
+}
+.option-btn:hover:not(:disabled){border-color:var(--accent4);background:var(--surface);transform:translateY(-2px);box-shadow:0 4px 20px rgba(123,97,255,.2)}
+.option-btn.correct{background:#d4fce9;border-color:var(--accent3);color:#0a5c36}
+.option-btn.wrong{background:#ffe4df;border-color:var(--accent);color:#8b1a0a}
+[data-theme="dark"] .option-btn.correct{background:rgba(0,229,160,.15);color:var(--accent3)}
+[data-theme="dark"] .option-btn.wrong{background:rgba(255,63,31,.15);color:#ff7c6a}
+.option-label{
+  display:inline-block;width:22px;height:22px;border-radius:6px;
+  background:var(--border);font-size:.7rem;font-weight:700;
+  text-align:center;line-height:22px;margin-right:.5rem;
+  font-family:'Space Mono',monospace;
+}
+.option-btn:disabled{cursor:default}
+.feedback-overlay{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:2rem;font-weight:900;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+  backdrop-filter:blur(2px);border-radius:0;
+  z-index:10;
+}
+.feedback-overlay.show{opacity:1;pointer-events:auto}
+.feedback-emoji{font-size:4rem;margin-bottom:.5rem;animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes popIn{from{transform:scale(0) rotate(-10deg)}to{transform:scale(1) rotate(0)}}
+.feedback-text{letter-spacing:-1px;text-align:center}
+.feedback-correct{background:rgba(0,229,160,.1);color:var(--accent3)}
+.feedback-wrong{background:rgba(255,63,31,.1);color:var(--accent)}
+.game-footer{
+  padding:1.2rem 2rem;
+  background:var(--bg2);border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+}
+.progress-row{display:flex;gap:4px}
+.prog-dot{width:10px;height:10px;border-radius:50%;background:var(--border);transition:background .3s}
+.prog-dot.done-correct{background:var(--accent3)}
+.prog-dot.done-wrong{background:var(--accent)}
+.prog-dot.current{background:var(--accent2);animation:currentPulse 1s ease-in-out infinite}
+@keyframes currentPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.4)}}
+.skip-btn{
+  padding:.5rem 1.2rem;background:transparent;
+  border:1.5px solid var(--border);border-radius:50px;
+  cursor:pointer;font-size:.8rem;font-family:'Space Mono',monospace;
+  color:var(--text2);transition:all .2s;
+}
+.skip-btn:hover{border-color:var(--accent2);color:var(--accent2)}
+
+/* ─── RESULT SCREEN ─── */
+.result-screen{
+  display:none;flex-direction:column;align-items:center;text-align:center;
+  padding:3rem 2rem;min-height:340px;justify-content:center;
+}
+.result-screen.show{display:flex}
+.result-score{
+  font-family:'Syne',sans-serif;font-weight:900;
+  font-size:6rem;line-height:1;letter-spacing:-4px;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:countUp .8s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes countUp{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.result-label{font-size:1rem;color:var(--text2);margin-top:.3rem;font-family:'Space Mono',monospace}
+.result-msg{font-size:1.3rem;font-weight:700;margin:1rem 0;font-family:'Syne',sans-serif}
+.result-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-top:1.5rem}
+.achievements{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin:.8rem 0}
+.badge{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:50px;padding:.3rem .9rem;font-size:.78rem;
+  display:flex;align-items:center;gap:.4rem;font-weight:600;
+}
+
+/* ─── QUESTION DECK ─── */
+#deck-section{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.deck-container{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1.5rem;max-width:1100px;margin:0 auto;
+}
+@media(max-width:700px){.deck-container{grid-template-columns:1fr}.options-grid{grid-template-columns:1fr}}
+.deck-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:1.5rem;
+  cursor:pointer;transition:all .25s;position:relative;overflow:hidden;
+}
+.deck-card::after{
+  content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);
+  transition:left .5s;
+}
+.deck-card:hover::after{left:100%}
+.deck-card:hover{transform:translateY(-5px);box-shadow:var(--card-shadow)}
+.deck-card-icon{font-size:2rem;margin-bottom:.8rem}
+.deck-card-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;margin-bottom:.4rem;letter-spacing:-.5px}
+.deck-card-sub{font-size:.85rem;color:var(--text2);line-height:1.5}
+.deck-count{
+  position:absolute;top:1rem;right:1rem;
+  background:var(--bg2);border-radius:50px;
+  padding:.2rem .7rem;font-size:.7rem;font-family:'Space Mono',monospace;
+  color:var(--text3);
+}
+
+/* ─── FLASHCARD MODE ─── */
+#flashcard-section{background:var(--bg)}
+.flashcard-wrap{
+  max-width:700px;margin:0 auto;
+  display:flex;flex-direction:column;align-items:center;
+}
+.flashcard{
+  width:100%;min-height:280px;
+  perspective:1500px;cursor:pointer;
+  margin-bottom:1.5rem;
+}
+.flashcard-inner{
+  width:100%;min-height:280px;
+  position:relative;transform-style:preserve-3d;
+  transition:transform .7s cubic-bezier(.4,0,.2,1);
+}
+.flashcard.flipped .flashcard-inner{transform:rotateY(180deg)}
+.flashcard-face{
+  position:absolute;inset:0;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:24px;padding:2.5rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;backface-visibility:hidden;box-shadow:var(--card-shadow);
+}
+.flashcard-back{transform:rotateY(180deg)}
+.flashcard-front-text{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:clamp(1.2rem,3vw,1.8rem);
+  letter-spacing:-.5px;line-height:1.3;
+}
+.flashcard-back-text{
+  font-size:1rem;line-height:1.7;color:var(--text2);
+}
+.fc-label{
+  font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:3px;
+  color:var(--text3);text-transform:uppercase;margin-bottom:1rem;
+}
+.fc-controls{display:flex;gap:1rem;align-items:center}
+.fc-btn{
+  padding:.7rem 1.5rem;border-radius:50px;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem;
+  cursor:pointer;transition:all .2s;border:none;
+}
+.fc-btn-prev{background:var(--bg2);color:var(--text);border:1.5px solid var(--border)}
+.fc-btn-prev:hover{background:var(--surface)}
+.fc-btn-next{background:var(--accent4);color:#fff}
+.fc-btn-next:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(123,97,255,.3)}
+.fc-counter{font-family:'Space Mono',monospace;font-size:.8rem;color:var(--text3)}
+.fc-hint{
+  font-size:.78rem;color:var(--text3);font-family:'Space Mono',monospace;
+  margin-top:.8rem;letter-spacing:.5px;
+}
+
+/* ─── BIAS WHEEL ─── */
+#biases-section{background:var(--bg2);border-top:1px solid var(--border)}
+.biases-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:1rem;max-width:1100px;margin:0 auto;
+}
+.bias-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:1.2rem;
+  cursor:pointer;transition:all .2s;
+  position:relative;overflow:hidden;
+}
+.bias-card:hover{transform:translateY(-4px);box-shadow:var(--card-shadow)}
+.bias-card .emoji{font-size:1.6rem;margin-bottom:.5rem;display:block}
+.bias-name{font-family:'Syne',sans-serif;font-weight:800;font-size:.9rem;margin-bottom:.3rem;letter-spacing:-.3px}
+.bias-preview{font-size:.78rem;color:var(--text3);line-height:1.4}
+.bias-card-detail{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.6);backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;
+  padding:2rem;opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.bias-card-detail.open{opacity:1;pointer-events:auto}
+.bias-detail-box{
+  background:var(--surface);border-radius:24px;
+  max-width:520px;width:100%;padding:2.5rem;
+  position:relative;box-shadow:0 20px 80px rgba(0,0,0,.2);
+  transform:scale(.9);transition:transform .3s;
+}
+.bias-card-detail.open .bias-detail-box{transform:scale(1)}
+.detail-close{
+  position:absolute;top:1rem;right:1rem;
+  width:36px;height:36px;border-radius:50%;
+  background:var(--bg2);border:none;cursor:pointer;
+  font-size:1rem;color:var(--text2);
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s;
+}
+.detail-close:hover{background:var(--accent);color:#fff}
+.detail-emoji{font-size:2.5rem;margin-bottom:.5rem;display:block}
+.detail-name{font-family:'Syne',sans-serif;font-weight:900;font-size:1.5rem;letter-spacing:-.5px;margin-bottom:.5rem}
+.detail-desc{font-size:.95rem;color:var(--text2);line-height:1.7;margin-bottom:1rem}
+.detail-example{
+  background:var(--bg2);border-radius:12px;padding:1rem;
+  font-size:.85rem;line-height:1.6;color:var(--text2);
+  border-left:3px solid var(--accent4);
+}
+
+/* ─── MARQUEE ─── */
+.marquee-wrap{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:.9rem 0;background:var(--bg2)}
+.marquee-track{display:flex;gap:3rem;animation:marqueeScroll 30s linear infinite;white-space:nowrap}
+.marquee-track:hover{animation-play-state:paused}
+.marquee-item{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:.85rem;letter-spacing:1px;color:var(--text2);
+  display:flex;align-items:center;gap:.5rem;
+}
+.marquee-dot{width:4px;height:4px;border-radius:50%;background:var(--accent);flex-shrink:0}
+@keyframes marqueeScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ─── SCORE BOARD ─── */
+#scoreboard-section{background:var(--bg)}
+.score-table{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;overflow:hidden;
+  max-width:700px;margin:0 auto;
+}
+.score-row{
+  display:grid;grid-template-columns:auto 1fr auto auto;
+  gap:1rem;align-items:center;
+  padding:1rem 1.5rem;border-bottom:1px solid var(--border);
+}
+.score-row:last-child{border-bottom:none}
+.score-rank{
+  font-family:'Syne',sans-serif;font-weight:900;font-size:1.1rem;
+  width:32px;text-align:center;
+}
+.score-rank.top1{color:var(--accent2)}
+.score-rank.top2{color:var(--text3)}
+.score-rank.top3{color:var(--accent)}
+.score-name{font-weight:600}
+.score-pts{
+  font-family:'Space Mono',monospace;font-size:.85rem;
+  color:var(--accent3);font-weight:700;
+}
+.score-bar-wrap{width:100%;height:6px;background:var(--bg2);border-radius:3px}
+.score-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent4),var(--accent3))}
+.your-score-row{background:rgba(123,97,255,.05);border:1px solid var(--accent4) !important;border-radius:12px;margin:.5rem;padding:.8rem 1rem}
+
+/* ─── KNOWLEDGE PATH ─── */
+#path-section{background:var(--bg2);border-top:1px solid var(--border)}
+.path-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:1.2rem;max-width:1100px;margin:0 auto;
+}
+.path-node{
+  background:var(--surface);border:2px solid var(--border);
+  border-radius:20px;padding:1.3rem;
+  position:relative;transition:all .2s;cursor:pointer;
+}
+.path-node:hover{transform:translateY(-4px);box-shadow:var(--card-shadow)}
+.path-node.unlocked{border-color:var(--accent3)}
+.path-node.current-node{border-color:var(--accent4);box-shadow:0 0 0 4px rgba(123,97,255,.15)}
+.path-node.locked{opacity:.5;cursor:not-allowed}
+.path-icon{font-size:1.8rem;margin-bottom:.5rem}
+.path-title{font-family:'Syne',sans-serif;font-weight:800;font-size:.9rem;margin-bottom:.3rem}
+.path-status{
+  font-size:.7rem;font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:1px;
+  margin-top:.5rem;
+}
+.status-done{color:var(--accent3)}
+.status-current{color:var(--accent4)}
+.status-locked{color:var(--text3)}
+
+/* ─── FOOTER ─── */
+footer{
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:3rem 2rem;text-align:center;
+  font-family:'Space Mono',monospace;font-size:.75rem;color:var(--text3);
+}
+footer a{color:var(--accent4);text-decoration:none}
+
+/* ─── PARTICLES ─── */
+#particles-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.4}
+
+/* ─── SCORE EXPLOSION ─── */
+.score-pop{
+  position:fixed;
+  font-family:'Syne',sans-serif;font-weight:900;font-size:1.5rem;
+  pointer-events:none;z-index:1000;
+  animation:scorePop 1.2s ease both;
+  color:var(--accent2);
+}
+@keyframes scorePop{
+  0%{opacity:1;transform:translateY(0) scale(1)}
+  100%{opacity:0;transform:translateY(-80px) scale(1.5)}
+}
+
+/* ─── STREAK BADGE ─── */
+.streak-display{
+  display:flex;align-items:center;gap:.5rem;
+  font-family:'Syne',sans-serif;font-weight:900;
+  font-size:1.2rem;
+}
+.streak-fire{animation:fireShake .3s ease-in-out infinite alternate}
+@keyframes fireShake{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+
+/* ─── SCROLLING ANIMATION REVEAL ─── */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ─── MISC UTILS ─── */
+.pill{
+  display:inline-block;padding:.2rem .7rem;border-radius:50px;font-size:.7rem;font-weight:700;
+  font-family:'Space Mono',monospace;letter-spacing:.5px;
+}
+.pill-green{background:rgba(0,229,160,.15);color:var(--accent3)}
+.pill-purple{background:rgba(123,97,255,.15);color:var(--accent4)}
+.pill-red{background:rgba(255,63,31,.15);color:var(--accent)}
+.pill-yellow{background:rgba(255,214,0,.15);color:#a08000}
+[data-theme="dark"] .pill-yellow{color:var(--accent2)}
+
+/* ─── GAME MODE SELECTOR ─── */
+.mode-tabs{
+  display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2rem;justify-content:center;
+}
+.mode-tab{
+  padding:.6rem 1.4rem;border-radius:50px;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem;
+  cursor:pointer;border:2px solid var(--border);
+  background:transparent;color:var(--text2);transition:all .2s;
+}
+.mode-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.mode-tab:hover:not(.active){border-color:var(--text);color:var(--text)}
+</style>
+</head>
+<body>
+
+<!-- PARTICLES -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor"><div class="cursor-dot" id="cdot"></div><div class="cursor-ring" id="cring"></div></div>
+
+<!-- BIAS DETAIL MODAL -->
+<div class="bias-card-detail" id="bias-modal">
+  <div class="bias-detail-box">
+    <button class="detail-close" onclick="closeBiasModal()">✕</button>
+    <span class="detail-emoji" id="d-emoji"></span>
+    <div class="detail-name" id="d-name"></div>
+    <div class="detail-desc" id="d-desc"></div>
+    <div class="detail-example" id="d-example"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">PSYCHMIND</div>
+  <div class="nav-actions">
+    <button class="theme-btn" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+  </div>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <div class="float-card float-card-1"><span class="card-emoji">🧠</span> <span>200h to Close Friend</span></div>
+  <div class="float-card float-card-2"><span class="card-emoji">⚡</span> <span>Confirmation Bias!</span></div>
+  <div class="float-card float-card-3"><span class="card-emoji">🎯</span> <span>Habits Beat Intent</span></div>
+  <div class="float-card float-card-4"><span class="card-emoji">💡</span> <span>Your brain lies...</span></div>
+
+  <span class="hero-tag">⚡ Psychology Gamified — Level Up Your Mind</span>
+  <h1 class="hero-title">
+    <span class="line1">DECODE YOUR</span>
+    <span class="line2">PSYCHE</span>
+  </h1>
+  <p class="hero-sub">Master psychology through rapid-fire quizzes, flashcards, and mind-bending challenges. Understanding yourself starts here.</p>
+  <div class="hero-cta">
+    <button class="btn-primary" onclick="scrollToGame()">⚡ Start Rapid Fire</button>
+    <button class="btn-secondary" onclick="document.getElementById('deck-section').scrollIntoView({behavior:'smooth'})">🃏 Browse Decks</button>
+  </div>
+  <div class="stats-strip">
+    <div class="stat-pill"><span class="stat-dot"></span> 200+ Questions</div>
+    <div class="stat-pill">🎯 10 Cognitive Biases</div>
+    <div class="stat-pill">⚡ Rapid Fire Mode</div>
+    <div class="stat-pill">🃏 Flashcard Decks</div>
+  </div>
+</section>
+
+<!-- ═══════════ MARQUEE ═══════════ -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marquee-track"></div>
+</div>
+
+<!-- ═══════════ QUOTE OF THE DAY ═══════════ -->
+<section id="qotd-section">
+  <div class="qotd-bg-text" id="qotd-bg">MIND</div>
+  <div class="qotd-inner">
+    <span class="qotd-label">Quote of the Day</span>
+    <div class="qotd-text" id="qotd-text"></div>
+    <div class="qotd-source" id="qotd-source"></div>
+    <div class="qotd-nav">
+      <button class="qotd-btn" onclick="prevQuote()">←</button>
+      <button class="qotd-btn" onclick="nextQuote()">→</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ RAPID FIRE ═══════════ -->
+<section id="rapidfire" class="section" style="padding-top:5rem">
+  <div class="section-header reveal">
+    <span class="section-tag">Game Mode</span>
+    <h2 class="section-title">⚡ <span class="highlight">Rapid Fire</span> Challenge</h2>
+  </div>
+
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="setMode('mixed','Mixed 🔀')">Mixed 🔀</button>
+    <button class="mode-tab" onclick="setMode('biases','Biases 🧩')">Biases 🧩</button>
+    <button class="mode-tab" onclick="setMode('emotions','Emotions ❤️')">Emotions ❤️</button>
+    <button class="mode-tab" onclick="setMode('habits','Habits ⚙️')">Habits ⚙️</button>
+    <button class="mode-tab" onclick="setMode('relationships','Relationships 🤝')">Relationships 🤝</button>
+    <button class="mode-tab" onclick="setMode('social','Social 👥')">Social 👥</button>
+  </div>
+
+  <div class="game-arena reveal">
+    <div class="game-header">
+      <div>
+        <div class="game-title-small" id="mode-label">⚡ Mixed Mode</div>
+        <div style="height:6px;width:200px;margin-top:.4rem">
+          <div id="timer-bar-wrap" style="width:200px"><div id="timer-bar"></div></div>
+        </div>
+      </div>
+      <div class="rf-stats">
+        <div class="rf-stat"><div class="rf-stat-val" id="score-display">0</div>Score</div>
+        <div class="rf-stat"><div class="rf-stat-val streak-display"><span class="streak-fire">🔥</span><span id="streak-display">0</span></div>Streak</div>
+        <div class="rf-stat"><div class="rf-stat-val" id="q-count">1/10</div>Q</div>
+      </div>
+    </div>
+
+    <div class="game-body" id="game-body">
+      <!-- Start screen -->
+      <div id="start-screen" style="text-align:center">
+        <div style="font-size:4rem;margin-bottom:1rem">🧠</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.8rem;letter-spacing:-.5px;margin-bottom:.8rem">Ready to test your mind?</div>
+        <div style="color:var(--text2);margin-bottom:2rem;font-size:.95rem">10 questions · 15 seconds each · Score big!</div>
+        <button class="btn-primary" onclick="startGame()">🚀 Launch</button>
+      </div>
+
+      <!-- Question screen -->
+      <div id="question-screen" style="display:none;width:100%;display:none;flex-direction:column;align-items:center">
+        <div class="q-number" id="q-number">Question 1 of 10</div>
+        <div class="q-text" id="q-text"></div>
+        <div class="options-grid" id="options-grid"></div>
+        <div class="feedback-overlay" id="feedback-overlay">
+          <div class="feedback-emoji" id="feedback-emoji"></div>
+          <div class="feedback-text" id="feedback-text"></div>
+        </div>
+      </div>
+
+      <!-- Result screen -->
+      <div class="result-screen" id="result-screen">
+        <div class="result-score" id="result-score">0</div>
+        <div class="result-label">POINTS EARNED</div>
+        <div class="result-msg" id="result-msg"></div>
+        <div class="achievements" id="achievements"></div>
+        <div class="result-actions">
+          <button class="btn-primary" onclick="startGame()">🔁 Play Again</button>
+          <button class="btn-secondary" onclick="document.getElementById('flashcard-section').scrollIntoView({behavior:'smooth'})">🃏 Flashcards</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-footer">
+      <div class="progress-row" id="progress-row"></div>
+      <button class="skip-btn" onclick="skipQuestion()">Skip →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ DECKS ═══════════ -->
+<section id="deck-section" style="padding:5rem 2rem">
+  <div class="section-header reveal">
+    <span class="section-tag">Study Mode</span>
+    <h2 class="section-title">🃏 Question <span class="highlight">Decks</span></h2>
+  </div>
+  <div class="deck-container section" style="padding-top:0">
+    <div class="deck-card reveal" onclick="startDeck('biases')">
+      <span class="deck-count">10 cards</span>
+      <div class="deck-card-icon">🧩</div>
+      <div class="deck-card-title">Cognitive Biases</div>
+      <div class="deck-card-sub">Learn the 10 biases everyone needs to know — from confirmation bias to sunk cost fallacy</div>
+    </div>
+    <div class="deck-card reveal" onclick="startDeck('emotions')">
+      <span class="deck-count">8 cards</span>
+      <div class="deck-card-icon">❤️</div>
+      <div class="deck-card-title">Emotion Science</div>
+      <div class="deck-card-sub">What emotions really are, why they fire, and how to regulate them wisely</div>
+    </div>
+    <div class="deck-card reveal" onclick="startDeck('habits')">
+      <span class="deck-count">9 cards</span>
+      <div class="deck-card-icon">⚙️</div>
+      <div class="deck-card-title">Habits & Behavior</div>
+      <div class="deck-card-sub">The habit loop, cues, rewards, and the psychology of lasting change</div>
+    </div>
+    <div class="deck-card reveal" onclick="startDeck('relationships')">
+      <span class="deck-count">7 cards</span>
+      <div class="deck-card-icon">🤝</div>
+      <div class="deck-card-title">Relationships & Attachment</div>
+      <div class="deck-card-sub">Attachment styles, communication psychology, and conflict patterns</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FLASHCARD MODE ═══════════ -->
+<section id="flashcard-section" class="section">
+  <div class="section-header reveal">
+    <span class="section-tag">Flashcards</span>
+    <h2 class="section-title">🔄 <span class="highlight">Deep Dive</span> Deck</h2>
+  </div>
+  <div class="flashcard-wrap reveal">
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="flashcard-inner" id="fc-inner">
+        <div class="flashcard-face">
+          <div class="fc-label">Concept</div>
+          <div class="flashcard-front-text" id="fc-front"></div>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <div class="fc-label">Explanation</div>
+          <div class="flashcard-back-text" id="fc-back"></div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-hint">👆 Tap card to reveal · Swipe or click arrows to navigate</div>
+    <div class="fc-controls" style="margin-top:1rem">
+      <button class="fc-btn fc-btn-prev" onclick="fcPrev()">← Prev</button>
+      <div class="fc-counter" id="fc-counter">1 / 20</div>
+      <button class="fc-btn fc-btn-next" onclick="fcNext()">Next →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ BIAS EXPLORER ═══════════ -->
+<section id="biases-section" class="section">
+  <div class="section-header reveal">
+    <span class="section-tag">Brain Science</span>
+    <h2 class="section-title">🧩 Bias <span class="highlight">Explorer</span></h2>
+  </div>
+  <div class="biases-grid reveal" id="biases-grid"></div>
+</section>
+
+<!-- ═══════════ KNOWLEDGE PATH ═══════════ -->
+<section id="path-section" class="section">
+  <div class="section-header reveal">
+    <span class="section-tag">Your Journey</span>
+    <h2 class="section-title">🗺️ <span class="highlight">Knowledge</span> Path</h2>
+  </div>
+  <div class="path-grid reveal" id="path-grid"></div>
+</section>
+
+<!-- ═══════════ SCOREBOARD ═══════════ -->
+<section id="scoreboard-section" class="section">
+  <div class="section-header reveal">
+    <span class="section-tag">Leaderboard</span>
+    <h2 class="section-title">🏆 <span class="highlight">Top Minds</span></h2>
+  </div>
+  <div class="score-table reveal" id="score-table"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  Built with 🧠 &amp; ❤️ · <a href="#">PsychMind</a> · Psychology for Real Life
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════
+
+const QUOTES = [
+  {text:`Behavior is shaped by <span>emotion, habit, identity, environment, and social context</span> more than people realize.`,source:`Psychology for Everyday Life`},
+  {text:`You do not rise to your ideals every day. You usually fall to <span>your systems</span>.`,source:`Core Principle`},
+  {text:`Feel fully, <span>act selectively</span>. Emotions are data, not commands.`,source:`Emotion Science`},
+  {text:`<span>Confirmation bias:</span> you notice evidence that supports what you already believe.`,source:`Cognitive Biases`},
+  {text:`People are <span>less rational</span> than they think, but more <span>predictable</span> than they realize.`,source:`Human Psychology`},
+  {text:`The most useful person is not the one who knows psychology terms — it's the one who can <span>pause and ask</span>.`,source:`Applied Psychology`},
+  {text:`Identity-based change: not "I want to run," but <span>"I am becoming someone who takes care of my body."</span>`,source:`Habit Formation`},
+  {text:`In conflict, the <span>emotional meaning</span> is often more important than the surface topic.`,source:`Communication Psychology`},
+  {text:`A boundary without follow-through is a <span>wish</span>.`,source:`Boundaries`},
+  {text:`Close friendship is <span>time-expensive</span>. 200+ hours for a reason.`,source:`Relationship Science`},
+  {text:`Do not ask only "What is wrong with me?" — also ask "<span>What about the environment</span> is producing this?"`,source:`Contextual Psychology`},
+  {text:`<span>Shame</span> is one of the most powerful hidden drivers in human life.`,source:`Social Emotions`},
+  {text:`Loss aversion: losses feel roughly <span>twice as painful</span> as equivalent gains feel good.`,source:`Behavioral Economics`},
+  {text:`The question is never "how much have I put in?" — it's always "<span>what is the best decision from here forward?</span>"`,source:`Sunk Cost Fallacy`},
+];
+
+const BIASES = [
+  {emoji:'🔴',name:'Confirmation Bias',preview:'Seeing what you already believe',desc:'You notice and favor information that supports what you already believe, while filtering out contradictory evidence. This creates echo chambers in your own mind.',example:'You think a coworker is lazy, so you remember every missed deadline and ignore helpful contributions.'},
+  {emoji:'👁️',name:'Availability Heuristic',preview:'Vivid = likely (wrong)',desc:"You judge how likely something is by how easily examples come to mind — not by actual probability. Emotional, recent, or dramatic events dominate your mental model.",example:'After seeing plane crash news, flying feels more dangerous than car travel — even though driving is statistically far deadlier.'},
+  {emoji:'⚓',name:'Anchoring',preview:'First number wins',desc:'The first piece of information you receive becomes a reference point that pulls all subsequent judgments toward it, even when that anchor is irrelevant.',example:'The first salary offer anchors the negotiation. A house listed at $600k feels like a deal at $560k, even if the market value is $500k.'},
+  {emoji:'💸',name:'Sunk Cost Fallacy',preview:"Past investment ≠ future value",desc:"You continue investing in something because of what you've already put in — time, money, or emotion — even when stopping would be the rational choice.",example:"Staying in a bad relationship because 'we've been together 5 years.' Finishing a terrible book because you're halfway through."},
+  {emoji:'🌟',name:'Halo Effect',preview:'One trait colors everything',desc:'One positive trait (attractiveness, confidence, prestige) makes you assume other positive qualities that may not exist. One negative trait can create a "horn effect."',example:'An articulate, well-dressed person is assumed to be more competent and trustworthy — even without evidence.'},
+  {emoji:'🤷',name:'Fundamental Attribution Error',preview:"Situational you, personality them",desc:"You explain others' behavior through their personality, but your own behavior through circumstances. You're late due to traffic — they're late because they're irresponsible.",example:'"She\'s cold and unfriendly." (vs. maybe she just got terrible news and is holding it together.)'},
+  {emoji:'📉',name:'Negativity Bias',preview:'Bad > good (neuroscience)',desc:'Negative events, emotions, and information have greater impact than equally positive ones. The brain is wired to prioritize threats over opportunities.',example:'One harsh criticism wipes out five compliments. A bad day overshadows the good ones.'},
+  {emoji:'🏆',name:'Dunning-Kruger',preview:'Unknown unknowns',desc:'People with limited knowledge in a domain overestimate their competence; highly skilled people underestimate how unusual their skill is — because they know how much they don\'t know.',example:'A beginner investor after 3 months of gains; an experienced surgeon aware of all the ways things can go wrong.'},
+  {emoji:'😇',name:'Self-Serving Bias',preview:'Success = me. Failure = circumstances',desc:'Success is attributed to your own skill and effort. Failure is attributed to external factors, bad luck, or other people. Protecting the ego at the cost of learning.',example:'"I aced it because I\'m smart." vs. "I failed because the test was unfair."'},
+  {emoji:'🔮',name:'Hindsight Bias',preview:'"I knew it all along"',desc:'After an event occurs, you feel you predicted it all along — even if you genuinely couldn\'t have. This distorts how you evaluate past decisions and future predictions.',example:'After a startup fails: "It was obvious that business model wouldn\'t work." It wasn\'t obvious before.'},
+];
+
+const ALL_QUESTIONS = {
+  biases:[
+    {q:"What is confirmation bias?",a:1,opts:["Preferring familiar things","Favoring info that supports existing beliefs","Overestimating your skills","Following the crowd"],exp:"Confirmation bias makes you notice evidence that supports what you already believe, while filtering out contradictions."},
+    {q:"The sunk cost fallacy makes you...",a:2,opts:["Overestimate future gains","Undervalue new information","Continue because of past investment","Fear losing status"],exp:"Past investment — money, time, emotion — irrationally pulls you to keep going even when stopping is smarter."},
+    {q:"Loss aversion means losses feel how much more painful than equal gains?",a:1,opts:["Same","Twice as painful","Three times as bad","Only slightly worse"],exp:"Research shows losses feel roughly 2x as painful as equivalent gains feel good — a powerful driver of irrational behavior."},
+    {q:"The availability heuristic is about...",a:0,opts:["Judging likelihood by how easily examples come to mind","Seeking familiar information","Overestimating your own competence","Preferring current conditions"],exp:"Your brain uses ease of recall as a proxy for frequency — making dramatic or recent events seem more common than they are."},
+    {q:"Who is most likely to overestimate their own competence?",a:2,opts:["True experts","People with some experience","Beginners with little knowledge","Highly anxious people"],exp:"Dunning-Kruger: beginners lack the knowledge needed to recognize their own incompetence."},
+    {q:"The halo effect means...",a:0,opts:["One positive trait positively colors all your judgments","Positive emotions make better decisions","Confidence equals competence","Famous people are more trustworthy"],exp:"One impressive quality — attractiveness, articulate speech — creates a glow that colors how you evaluate everything else."},
+    {q:"Anchoring bias affects decisions by...",a:1,opts:["Making you prefer familiar options","Using the first number as a reference point","Overweighting recent events","Preferring majority opinions"],exp:"The first number framed — asking price, initial offer — pulls subsequent estimates toward it, even when arbitrary."},
+    {q:"The fundamental attribution error is...",a:2,opts:["Blaming yourself too much","Ignoring situational factors for your own behavior","Explaining others by personality, yourself by situation","Making self-serving excuses"],exp:"We're quick to label others by character ('she's rude') while giving ourselves situational excuses ('I was stressed')."},
+    {q:"Hindsight bias makes past events seem...",a:3,opts:["Random","Unfair","Positive","Obviously predictable"],exp:"After outcomes are known, we feel we 'knew it all along' — distorting how we evaluate past decisions."},
+    {q:"Negativity bias means...",a:0,opts:["Bad events impact us more than equally good ones","We remember positive things more clearly","We prefer negative outcomes","We become pessimistic over time"],exp:"The brain prioritizes threats. One harsh criticism can outweigh five compliments neurologically."},
+  ],
+  emotions:[
+    {q:"Emotions are best described as...",a:2,opts:["Random noise to be suppressed","Signs of weakness","Signals and action tendencies","Direct instructions to obey"],exp:"Emotions are fast evaluations of significance — they signal needs, threats, and values. They're data, not commands."},
+    {q:"What does shame say versus healthy guilt?",a:1,opts:["They mean the same thing","Shame says 'I am bad'; guilt says 'I did something bad'","Guilt is more destructive","Shame motivates repair better"],exp:"Guilt is about behavior and can motivate repair. Shame attacks identity — 'I am the problem' — and tends to be more corrosive."},
+    {q:"Emotional regulation is NOT...",a:0,opts:["Suppression","Reappraisal","Acceptance","Problem-solving"],exp:"Regulation is not suppression. Pushing emotions down increases physiological arousal and leads to emotional leakage."},
+    {q:"Anger most often signals...",a:3,opts:["You should attack","The situation is hopeless","You're always right","A boundary violation or blocked goal"],exp:"Anger signals perceived injustice, disrespect, or blocked goals — useful information, but not proof that your judgment is correct."},
+    {q:"Anxiety becomes problematic when it leads to...",a:2,opts:["Increased preparation","Better decision-making","Avoidance of the feared situation","Higher vigilance"],exp:"Avoidance provides short-term relief but maintains anxiety long-term. Every avoidance teaches your brain the threat was real."},
+    {q:"The most evidence-backed emotional regulation strategy is...",a:1,opts:["Suppression","Cognitive reappraisal","Venting anger","Rumination"],exp:"Reappraisal — changing how you interpret a situation — is one of the most studied and effective regulation strategies."},
+    {q:"When words and body language conflict, people trust...",a:0,opts:["Body language and tone","The literal words","The speaker's reputation","Nothing at all"],exp:"When nonverbal cues contradict words, listeners default to tone and body language — often subconsciously."},
+    {q:"Naming an emotion (labeling it) does what to the amygdala?",a:1,opts:["Activates it more","Reduces its activation","Has no effect","Transfers to prefrontal cortex permanently"],exp:"Research shows that putting feelings into words — affect labeling — reduces amygdala response, the brain's threat center."},
+  ],
+  habits:[
+    {q:"The habit loop consists of...",a:2,opts:["Goal, action, reward","Trigger, behavior, punishment","Cue, routine, reward","Desire, habit, consequence"],exp:"Habits form around cue → routine → reward. The reward reinforces the loop, making the routine automatic."},
+    {q:"To break a bad habit, the most effective approach is...",a:1,opts:["Willpower and discipline","Replace the routine while keeping cue+reward","Remove the reward entirely","Think positively about the change"],exp:"You can't simply delete habits — the neural pathway remains. Replace the routine while keeping the cue and reward structure."},
+    {q:"Implementation intentions dramatically improve habit formation by...",a:0,opts:["Using 'when X happens, I will do Y' framing","Creating strict daily schedules","Tracking streaks","Rewarding perfect performance"],exp:"'When I sit at my desk, I will start with my priority task' is far more effective than vague goals like 'work more.'"},
+    {q:"Why do most habit change attempts fail?",a:3,opts:["People are fundamentally lazy","Goals are too ambitious","Willpower is always depleted","Cues stay the same and rewards are delayed"],exp:"The environment (cues) stays unchanged, rewards are too delayed, and identity hasn't shifted — so old loops re-engage."},
+    {q:"Sustainable habit change often works best when framed as...",a:2,opts:["Strict discipline","Removing temptations","Identity ('I am the kind of person who...')","Avoiding failure"],exp:"Identity-based change — 'I am becoming someone who...' — aligns the habit with self-concept, making it more durable."},
+    {q:"Making a desired behavior 'easier' means...",a:0,opts:["Reducing friction in the environment","Making it more rewarding","Adding consequences for failure","Tracking progress daily"],exp:"Reducing friction — charging phone in another room, laying out gym clothes — lowers the activation energy for good habits."},
+    {q:"Spaced repetition beats cramming for learning because...",a:1,opts:["It feels more comfortable","It leverages how memory consolidates over time","It requires less total time","It works for all types of content"],exp:"Memory consolidates during sleep and across time. Reviewing at increasing intervals beats massed practice for retention."},
+    {q:"What does 'retrieval practice' mean?",a:2,opts:["Reading notes repeatedly","Using flashcards to re-read content","Actively recalling information without looking","Watching summary videos"],exp:"Testing yourself — trying to recall without notes — strengthens memory far more than re-reading the same material."},
+    {q:"The habit loop's 'cue' is...",a:0,opts:["The trigger that starts the behavior","The desired outcome","The reward after completion","The identity attached to the behavior"],exp:"The cue is the environmental trigger — a time, place, emotional state, or event — that initiates the automatic routine."},
+  ],
+  relationships:[
+    {q:"Secure attachment style means...",a:1,opts:["Needing constant reassurance","Comfortable with closeness AND autonomy","Preferring emotional distance","Fearing abandonment intensely"],exp:"Secure attachment allows genuine intimacy without losing independence — the gold standard, developed through consistent early caregiving."},
+    {q:"Gottman's 'Four Horsemen' of relationship doom includes...",a:2,opts:["Disagreement, compromise, distance, silence","Intensity, passion, dependency, control","Contempt, criticism, defensiveness, stonewalling","Jealousy, envy, comparison, competition"],exp:"These four patterns — especially contempt — predict relationship dissolution with ~93% accuracy in Gottman's research."},
+    {q:"'Contempt' in conflict means...",a:0,opts:["Communicating disgust or superiority toward your partner","Refusing to discuss the issue","Defending yourself against accusations","Shutting down emotionally"],exp:"Contempt is the most destructive of the Four Horsemen — it communicates fundamental disrespect for a person's worth."},
+    {q:"Anxious attachment often shows up as...",a:3,opts:["Emotional distance in conflict","Preference for independence","Comfort with uncertainty","Overreading slow replies; reassurance-seeking"],exp:"Anxious attachment — from inconsistent early caregiving — creates hypervigilance to rejection signals and need for reassurance."},
+    {q:"Active listening means...",a:1,opts:["Preparing your response while they speak","Reflecting back what you heard before responding","Agreeing with everything","Maintaining eye contact"],exp:"Real listening means withholding your rebuttal until the other person feels heard — often the most powerful relationship skill."},
+    {q:"A boundary is best described as...",a:2,opts:["A way to control other people","Silent resentment","What you will allow, do, or stop doing","Punishment disguised as self-care"],exp:"Boundaries are statements about your own behavior — what you'll accept, participate in, or stop doing — not controls on others."},
+    {q:"Most conflict is actually about...",a:0,opts:["Respect, fairness, autonomy, and feeling unseen","The stated surface issue","Personality differences","Communication skills"],exp:"Beneath the words, most conflict involves feeling disrespected, unheard, unfairly treated, or excluded — not the literal topic."},
+  ],
+  social:[
+    {q:"Social proof works because...",a:1,opts:["We like popular things","We use others' behavior as evidence of what's correct","We fear missing out","Majority opinion is usually right"],exp:"When uncertain, we look at what others do as a shortcut. This creates conformity, trends, and sometimes mass delusion."},
+    {q:"Milgram's obedience studies found that roughly what % of people followed dangerous authority?",a:2,opts:["15%","35%","65%","90%"],exp:"~65% of participants administered what they believed were potentially lethal shocks because an authority figure told them to."},
+    {q:"Groupthink is prevented by...",a:0,opts:["Assigning a devil's advocate and inviting dissent","Stronger leadership","More meetings","Longer discussion time"],exp:"Groupthink occurs when harmony overrides critical thinking. Explicit devil's advocate roles, subgroup analysis, and outside perspective break it."},
+    {q:"The bystander effect says that when more people witness an emergency...",a:1,opts:["Help comes faster","Less likely any individual helps","People feel more responsible","Group action is more effective"],exp:"Diffusion of responsibility — and assuming someone else will act — makes bystanders less likely to intervene as crowd size grows."},
+    {q:"In-group bias causes people to...",a:2,opts:["Prefer outsiders","Be objective about both groups","Favor those perceived as 'like us'","Follow authority figures"],exp:"We unconsciously favor people we perceive as belonging to our group — nation, team, religion, identity — and simplify 'them.'"},
+    {q:"Variable ratio reinforcement (like social media) is so addictive because...",a:0,opts:["Unpredictable rewards create the strongest compulsive patterns","It provides constant pleasure","It fulfills social needs","It mimics conversation"],exp:"Slot machine-style unpredictable rewards are the most powerful schedule for compulsive behavior — by design in social platforms."},
+  ],
+};
+
+// Mix all for 'mixed' mode
+function buildMixed(){
+  const all = [];
+  Object.values(ALL_QUESTIONS).forEach(arr=>arr.forEach(q=>all.push(q)));
+  return shuffle(all);
+}
+
+const FLASHCARDS = [
+  {front:"What is the ABC Model?",back:"A = Activating Event, B = Belief/Interpretation, C = Consequence (emotion/behavior). The belief — not just the event — creates the emotion. Changing B changes C."},
+  {front:"Big Five: OCEAN stands for?",back:"Openness · Conscientiousness · Extraversion · Agreeableness · Neuroticism. The most empirically validated personality model. These are dimensions, not types — everyone sits on a spectrum."},
+  {front:"What is the Dunning-Kruger Effect?",back:"Beginners overestimate competence because they lack knowledge to recognize their own gaps. Experts underestimate theirs because they see how much they don't know. Feedback and benchmarks are the antidote."},
+  {front:"Name Gottman's Four Horsemen",back:"1. Criticism (attacking character) · 2. Contempt (disgust, superiority — most destructive) · 3. Defensiveness (rejecting responsibility) · 4. Stonewalling (shutting down). Contempt predicts dissolution most reliably."},
+  {front:"What is Cognitive Reappraisal?",back:"Changing how you interpret a situation to change your emotional response. Not denial — reframing. 'This rejection means I'm unworthy' → 'This gives me info about fit, not my worth.' High evidence, highly effective."},
+  {front:"The Habit Loop: 3 components?",back:"CUE → ROUTINE → REWARD. The cue triggers the behavior; the reward reinforces it. Habits can't be deleted — only the ROUTINE can be replaced while keeping the cue+reward structure."},
+  {front:"What is Self-Determination Theory?",back:"Three core psychological needs: AUTONOMY (I choose this) · COMPETENCE (I can improve) · RELATEDNESS (this connects me). When met → intrinsic motivation. When unmet → disengagement and burnout."},
+  {front:"Secure vs Anxious vs Avoidant attachment?",back:"SECURE: comfortable with closeness and autonomy. ANXIOUS: fears abandonment, seeks reassurance, hypervigilant. AVOIDANT: uncomfortable with dependence, keeps emotional distance. DISORGANIZED: approach-avoidance conflict."},
+  {front:"What is the Sunk Cost Fallacy?",back:"Continuing to invest in something because of past investment (time/money/emotion), even when stopping is rational. The key question: 'What is the best decision from HERE forward?' — not backward."},
+  {front:"The 5 Emotions and their functions?",back:"FEAR: alerts to danger. ANGER: responds to injustice/blocked goals. SADNESS: responds to loss, encourages reflection. JOY: reinforces beneficial experiences. ANXIETY: prepares for uncertain threat. All are signals, not commands."},
+  {front:"What is Psychological Safety?",back:"The shared belief that one won't be punished for speaking up, asking questions, or taking risks. Research shows it predicts team performance more than individual skill levels."},
+  {front:"Spaced Repetition + Retrieval Practice?",back:"SPACED REPETITION: reviewing at increasing intervals beats cramming — memory consolidates over time. RETRIEVAL PRACTICE: actively recalling info without looking beats re-reading. These two combined = the most effective study method."},
+  {front:"What is Loss Aversion?",back:"Losses feel roughly TWICE as painful as equivalent gains feel good. Drives: holding losing investments too long, avoiding decisions when framed as loss, status quo bias. A core finding of behavioral economics (Kahneman & Tversky)."},
+  {front:"The Pause-Name-Choose technique?",back:"When emotionally triggered: 1. PAUSE (slow down behavior) · 2. NAME the emotion accurately · 3. CHOOSE the next action deliberately based on values, not impulse. Simple, powerful, and evidence-supported."},
+  {front:"What is Confirmation Bias?",back:"Seeking and noticing information that confirms existing beliefs while filtering out contradictions. Creates echo chambers within your own mind. Counter: actively ask 'What evidence would prove me wrong?'"},
+  {front:"What is Flow State?",back:"Complete absorption in a task where challenge slightly exceeds current skill level. Time distorts, self-consciousness fades, performance peaks. Requires: clear goals, immediate feedback, minimal interruption."},
+  {front:"The Availability Heuristic?",back:"Judging probability by how easily examples come to mind — not by actual data. Dramatic, recent, or emotional events dominate. After plane crash news, flying feels more dangerous than driving (which kills far more)."},
+  {front:"What is Emotional Intelligence (EQ)?",back:"The ability to notice what you feel → name it accurately → understand its source → regulate it → use it wisely. Not about suppressing feelings, but not being controlled by them either."},
+  {front:"Identity vs Event vs Pattern?",back:"EVENT: one mistake. PATTERN: repeated tendency. IDENTITY: global label. Most harm comes from jumping too fast to identity ('I am a failure') from a single event. Correct behavior without attacking identity."},
+  {front:"What is the Fundamental Attribution Error?",back:"Explaining others' behavior through personality/character while explaining your own through situation/circumstances. Counter: ask 'What situational factors might explain this?' before judging others."},
+];
+
+const KNOWLEDGE_PATH = [
+  {icon:'🧠',title:'Core Principles',status:'unlocked',key:'core'},
+  {icon:'👁️',title:'Attention & Perception',status:'unlocked',key:'attn'},
+  {icon:'❤️',title:'Emotion Science',status:'unlocked',key:'emo'},
+  {icon:'🧩',title:'Cognitive Biases',status:'current',key:'bias'},
+  {icon:'⚙️',title:'Habits & Change',status:'locked',key:'hab'},
+  {icon:'🎯',title:'Motivation',status:'locked',key:'mot'},
+  {icon:'🤝',title:'Relationships',status:'locked',key:'rel'},
+  {icon:'💬',title:'Communication',status:'locked',key:'com'},
+  {icon:'⚔️',title:'Conflict',status:'locked',key:'con'},
+  {icon:'🛡️',title:'Boundaries',status:'locked',key:'bou'},
+  {icon:'🏆',title:'Resilience',status:'locked',key:'res'},
+  {icon:'🌟',title:'Mastery',status:'locked',key:'mas'},
+];
+
+const LEADERBOARD = [
+  {rank:1,name:'MindMaster_KL',pts:9840,pct:100},
+  {rank:2,name:'PsychNerd99',pts:8720,pct:88},
+  {rank:3,name:'CognitivePro',pts:7650,pct:77},
+  {rank:4,name:'BrainHack_MY',pts:6900,pct:70},
+  {rank:5,name:'ThoughtLeader',pts:5430,pct:55},
+  {rank:6,name:'EQ_Warrior',pts:4210,pct:43},
+];
+
+const MARQUEE_ITEMS = [
+  'Confirmation Bias','Sunk Cost Fallacy','Attachment Theory','Big Five OCEAN','Habit Loop','Loss Aversion','Flow State',
+  'Cognitive Reappraisal','Gottman Four Horsemen','Dunning-Kruger','Social Proof','Growth Mindset','Emotional Regulation',
+  'Groupthink','Availability Heuristic','Intrinsic Motivation','Self-Compassion','Psychological Safety','Retrieval Practice','Anchoring Bias',
+];
+
+// ═══════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+
+// ═══════════════════════════════════════════════════
+// THEME
+// ═══════════════════════════════════════════════════
+let darkMode = false;
+function toggleTheme(){
+  darkMode=!darkMode;
+  document.documentElement.setAttribute('data-theme',darkMode?'dark':'');
+  document.querySelector('.theme-btn').textContent = darkMode?'☀️':'🌙';
+  playSound('click');
+}
+
+// ═══════════════════════════════════════════════════
+// AUDIO ENGINE
+// ═══════════════════════════════════════════════════
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function getAudio(){if(!audioCtx)audioCtx=new AudioCtx();return audioCtx}
+
+function playSound(type){
+  try{
+    const ctx=getAudio();
+    const osc=ctx.createOscillator();
+    const gain=ctx.createGain();
+    osc.connect(gain);gain.connect(ctx.destination);
+    if(type==='correct'){
+      osc.frequency.setValueAtTime(523,ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1046,ctx.currentTime+.15);
+      gain.gain.setValueAtTime(.15,ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.4);
+      osc.start();osc.stop(ctx.currentTime+.4);
+    } else if(type==='wrong'){
+      osc.type='sawtooth';
+      osc.frequency.setValueAtTime(200,ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(100,ctx.currentTime+.3);
+      gain.gain.setValueAtTime(.1,ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.3);
+      osc.start();osc.stop(ctx.currentTime+.3);
+    } else if(type==='click'){
+      osc.frequency.value=800;
+      gain.gain.setValueAtTime(.05,ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.05);
+      osc.start();osc.stop(ctx.currentTime+.05);
+    } else if(type==='start'){
+      [440,554,659,880].forEach((f,i)=>{
+        const o=ctx.createOscillator();const g=ctx.createGain();
+        o.connect(g);g.connect(ctx.destination);
+        o.frequency.value=f;g.gain.setValueAtTime(.08,ctx.currentTime+i*.08);
+        g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.08+.3);
+        o.start(ctx.currentTime+i*.08);o.stop(ctx.currentTime+i*.08+.3);
+      });
+    } else if(type==='win'){
+      [523,659,784,1046,1318].forEach((f,i)=>{
+        const o=ctx.createOscillator();const g=ctx.createGain();
+        o.connect(g);g.connect(ctx.destination);
+        o.frequency.value=f;g.gain.setValueAtTime(.1,ctx.currentTime+i*.1);
+        g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.1+.4);
+        o.start(ctx.currentTime+i*.1);o.stop(ctx.currentTime+i*.1+.4);
+      });
+    } else if(type==='flip'){
+      osc.type='sine';
+      osc.frequency.setValueAtTime(660,ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880,ctx.currentTime+.12);
+      gain.gain.setValueAtTime(.08,ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.2);
+      osc.start();osc.stop(ctx.currentTime+.2);
+    }
+  }catch(e){}
+}
+
+// ═══════════════════════════════════════════════════
+// CURSOR
+// ═══════════════════════════════════════════════════
+const cdot=document.getElementById('cdot');
+const cring=document.getElementById('cring');
+document.addEventListener('mousemove',e=>{
+  cdot.style.left=e.clientX+'px';cdot.style.top=e.clientY+'px';
+  setTimeout(()=>{cring.style.left=e.clientX+'px';cring.style.top=e.clientY+'px'},80);
+});
+document.addEventListener('mousedown',()=>{cring.style.width='20px';cring.style.height='20px'});
+document.addEventListener('mouseup',()=>{cring.style.width='40px';cring.style.height='40px'});
+
+// ═══════════════════════════════════════════════════
+// PARTICLES
+// ═══════════════════════════════════════════════════
+(function(){
+  const canvas=document.getElementById('particles-canvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<60;i++){
+    particles.push({
+      x:Math.random()*3000,y:Math.random()*3000,
+      vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,
+      r:Math.random()*2+.5,
+      color:['#7B61FF','#FF3F1F','#00E5A0','#FFD600','#FF6B9D'][Math.floor(Math.random()*5)],
+      alpha:Math.random()*.5+.1
+    });
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.color;ctx.globalAlpha=p.alpha;ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ═══════════════════════════════════════════════════
+// SCROLL REVEAL
+// ═══════════════════════════════════════════════════
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible')}});
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// ═══════════════════════════════════════════════════
+// MARQUEE
+// ═══════════════════════════════════════════════════
+(function(){
+  const track=document.getElementById('marquee-track');
+  const items=[...MARQUEE_ITEMS,...MARQUEE_ITEMS];
+  items.forEach(item=>{
+    const el=document.createElement('div');
+    el.className='marquee-item';
+    el.innerHTML=`<span class="marquee-dot"></span>${item}`;
+    track.appendChild(el);
+  });
+})();
+
+// ═══════════════════════════════════════════════════
+// QUOTE OF THE DAY
+// ═══════════════════════════════════════════════════
+let qotdIdx=Math.floor(Math.random()*QUOTES.length);
+const bgWords=['MIND','PSYCHE','THINK','FEEL','GROW','KNOW','DECODE','AWAKE'];
+
+function renderQuote(){
+  const q=QUOTES[qotdIdx];
+  const el=document.getElementById('qotd-text');
+  const srcEl=document.getElementById('qotd-source');
+  const bgEl=document.getElementById('qotd-bg');
+  el.style.opacity=0;srcEl.style.opacity=0;
+  setTimeout(()=>{
+    el.innerHTML=q.text;srcEl.textContent='— '+q.source;
+    bgEl.textContent=bgWords[qotdIdx%bgWords.length];
+    el.style.opacity=1;srcEl.style.opacity=1;
+  },200);
+  el.style.transition='opacity .3s';srcEl.style.transition='opacity .3s';
+}
+function prevQuote(){qotdIdx=(qotdIdx-1+QUOTES.length)%QUOTES.length;renderQuote();playSound('click')}
+function nextQuote(){qotdIdx=(qotdIdx+1)%QUOTES.length;renderQuote();playSound('click')}
+renderQuote();
+
+// ═══════════════════════════════════════════════════
+// GAME ENGINE
+// ═══════════════════════════════════════════════════
+let currentMode='mixed';
+let questions=[];
+let currentQ=0;
+let score=0;
+let streak=0;
+let maxStreak=0;
+let correctCount=0;
+let results=[];
+let timerInterval=null;
+let timeLeft=15;
+let isAnswered=false;
+let totalQ=10;
+
+function setMode(mode,label){
+  currentMode=mode;
+  document.querySelectorAll('.mode-tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('mode-label').textContent='⚡ '+label;
+  playSound('click');
+}
+
+function getQuestions(){
+  if(currentMode==='mixed') return shuffle(buildMixed()).slice(0,totalQ);
+  const pool=ALL_QUESTIONS[currentMode]||[];
+  return shuffle(pool).slice(0,Math.min(totalQ,pool.length));
+}
+
+function scrollToGame(){
+  document.getElementById('rapidfire').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>startGame(),600);
+}
+
+function startGame(){
+  questions=getQuestions();
+  totalQ=questions.length;
+  currentQ=0;score=0;streak=0;maxStreak=0;correctCount=0;results=[];
+  updateStats();buildProgress();
+  showScreen('question');
+  loadQuestion();
+  playSound('start');
+}
+
+function showScreen(screen){
+  document.getElementById('start-screen').style.display=screen==='start'?'flex':'none';
+  document.getElementById('question-screen').style.display=screen==='question'?'flex':'none';
+  document.getElementById('result-screen').classList.toggle('show',screen==='result');
+  if(screen==='question'){document.getElementById('question-screen').style.flexDirection='column';document.getElementById('question-screen').style.alignItems='center';}
+}
+
+function loadQuestion(){
+  if(currentQ>=questions.length){endGame();return}
+  isAnswered=false;
+  clearInterval(timerInterval);
+  timeLeft=15;
+  updateTimerBar(timeLeft/15);
+  const q=questions[currentQ];
+  document.getElementById('q-number').textContent=`Question ${currentQ+1} of ${totalQ}`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-count').textContent=`${currentQ+1}/${totalQ}`;
+  const opts=document.getElementById('options-grid');
+  opts.innerHTML='';
+  const labels=['A','B','C','D'];
+  const shuffledOpts=shuffle(q.opts.map((o,i)=>({text:o,orig:i})));
+  shuffledOpts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.innerHTML=`<span class="option-label">${labels[i]}</span>${opt.text}`;
+    btn.onclick=()=>answer(opt.orig===q.a,btn,shuffledOpts,q);
+    opts.appendChild(btn);
+  });
+  hideFeedback();
+  updateProgress();
+  // Start timer
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    updateTimerBar(timeLeft/15);
+    if(timeLeft<=0){clearInterval(timerInterval);autoSkip(shuffledOpts,q);}
+  },1000);
+}
+
+function updateTimerBar(frac){
+  const bar=document.getElementById('timer-bar');
+  bar.style.width=(frac*100)+'%';
+  bar.style.background=frac>.5?'linear-gradient(90deg,var(--accent3),var(--accent2))':
+                        frac>.2?'linear-gradient(90deg,var(--accent2),#ff9500)':
+                                'linear-gradient(90deg,var(--accent),#ff0000)';
+}
+
+function answer(correct,btn,opts,q){
+  if(isAnswered)return;
+  isAnswered=true;
+  clearInterval(timerInterval);
+  // highlight correct answer
+  const allBtns=document.querySelectorAll('.option-btn');
+  allBtns.forEach(b=>b.disabled=true);
+  // find correct button
+  opts.forEach((opt,i)=>{
+    if(opt.orig===q.a) allBtns[i].classList.add('correct');
+  });
+  if(correct){
+    btn.classList.add('correct');
+    const pts=Math.max(100,Math.round((timeLeft/15)*200)+streak*50);
+    score+=pts;streak++;if(streak>maxStreak)maxStreak=streak;correctCount++;
+    showFeedback(true,pts);playSound('correct');
+    spawnScorePop('+'+pts,btn);
+    results.push('correct');
+  } else {
+    btn.classList.add('wrong');
+    streak=0;
+    showFeedback(false,0);playSound('wrong');
+    results.push('wrong');
+  }
+  updateStats();updateProgress();
+  setTimeout(()=>{
+    hideFeedback();currentQ++;loadQuestion();
+  },1800);
+}
+
+function autoSkip(opts,q){
+  if(isAnswered)return;
+  isAnswered=true;
+  const allBtns=document.querySelectorAll('.option-btn');
+  allBtns.forEach(b=>b.disabled=true);
+  opts.forEach((opt,i)=>{if(opt.orig===q.a)allBtns[i].classList.add('correct');});
+  streak=0;results.push('skip');updateStats();updateProgress();
+  setTimeout(()=>{hideFeedback();currentQ++;loadQuestion();},1500);
+}
+
+function skipQuestion(){
+  if(isAnswered)return;
+  clearInterval(timerInterval);
+  results.push('skip');streak=0;updateStats();
+  currentQ++;loadQuestion();playSound('click');
+}
+
+function showFeedback(correct,pts){
+  const fb=document.getElementById('feedback-overlay');
+  const em=document.getElementById('feedback-emoji');
+  const tx=document.getElementById('feedback-text');
+  const msgs_correct=['Brilliant! 🎯','On fire! 🔥','Mind reader!','Flawless!','You get it!','Sharp! ⚡'];
+  const msgs_wrong=["That's tough!","Almost!","Stay sharp!","Tricky one!","Keep going!"];
+  em.textContent=correct?['🎉','⚡','🎯','✨','🔥','💡'][Math.floor(Math.random()*6)]:['😬','💭','🤔','😅'][Math.floor(Math.random()*4)];
+  tx.textContent=correct?msgs_correct[Math.floor(Math.random()*msgs_correct.length)]:msgs_wrong[Math.floor(Math.random()*msgs_wrong.length)];
+  fb.className='feedback-overlay show '+(correct?'feedback-correct':'feedback-wrong');
+}
+function hideFeedback(){document.getElementById('feedback-overlay').className='feedback-overlay'}
+
+function updateStats(){
+  document.getElementById('score-display').textContent=score.toLocaleString();
+  document.getElementById('streak-display').textContent=streak;
+}
+
+function buildProgress(){
+  const row=document.getElementById('progress-row');
+  row.innerHTML='';
+  for(let i=0;i<totalQ;i++){
+    const dot=document.createElement('div');
+    dot.className='prog-dot'+(i===0?' current':'');
+    dot.id='prog-'+i;
+    row.appendChild(dot);
+  }
+}
+
+function updateProgress(){
+  for(let i=0;i<totalQ;i++){
+    const dot=document.getElementById('prog-'+i);
+    if(!dot)continue;
+    dot.className='prog-dot';
+    if(i<results.length){
+      dot.classList.add(results[i]==='correct'?'done-correct':'done-wrong');
+    } else if(i===currentQ){
+      dot.classList.add('current');
+    }
+  }
+}
+
+function spawnScorePop(text,el){
+  const pop=document.createElement('div');
+  pop.className='score-pop';pop.textContent=text;
+  const rect=el.getBoundingClientRect();
+  pop.style.left=rect.left+rect.width/2+'px';
+  pop.style.top=rect.top+'px';
+  document.body.appendChild(pop);
+  setTimeout(()=>pop.remove(),1200);
+}
+
+function endGame(){
+  clearInterval(timerInterval);
+  playSound('win');
+  const pct=Math.round(correctCount/totalQ*100);
+  document.getElementById('result-score').textContent=score.toLocaleString();
+  const msgs=[
+    [90,'🧠 Absolute Mind Master!'],
+    [70,'⚡ Psychology Pro!'],
+    [50,'💡 Sharp Thinker!'],
+    [30,'📚 Keep Learning!'],
+    [0,'🌱 Every Expert Started Here!']
+  ];
+  const msg=msgs.find(([min])=>pct>=min)||msgs[msgs.length-1];
+  document.getElementById('result-msg').textContent=`${pct}% correct · ${msg[1]}`;
+  const badges=[];
+  if(maxStreak>=5) badges.push('🔥 5-Streak Hero');
+  if(pct===100) badges.push('🏆 Perfect Score');
+  if(score>1500) badges.push('⚡ Speed Demon');
+  if(correctCount===0) badges.push('🌱 Beginner Journey');
+  const ach=document.getElementById('achievements');
+  ach.innerHTML=badges.map(b=>`<span class="badge">${b}</span>`).join('');
+  showScreen('result');
+  // Update leaderboard
+  if(score>0) updateLeaderboard(score);
+}
+
+function updateLeaderboard(newScore){
+  const entry=LEADERBOARD.find(e=>e.name==='You');
+  if(entry){entry.pts=Math.max(entry.pts,newScore);}
+  else{LEADERBOARD.push({rank:LEADERBOARD.length+1,name:'You',pts:newScore,pct:Math.round(newScore/LEADERBOARD[0].pts*100),you:true});}
+  LEADERBOARD.sort((a,b)=>b.pts-a.pts);
+  LEADERBOARD.forEach((e,i)=>e.rank=i+1);
+  renderLeaderboard();
+}
+
+// ═══════════════════════════════════════════════════
+// DECK MODE
+// ═══════════════════════════════════════════════════
+function startDeck(deck){
+  currentMode=deck;
+  const labels={biases:'Biases 🧩',emotions:'Emotions ❤️',habits:'Habits ⚙️',relationships:'Relationships 🤝'};
+  document.getElementById('mode-label').textContent='⚡ '+labels[deck];
+  document.querySelectorAll('.mode-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('rapidfire').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>startGame(),600);
+  playSound('start');
+}
+
+// ═══════════════════════════════════════════════════
+// FLASHCARDS
+// ═══════════════════════════════════════════════════
+let fcIdx=0;
+const allFC=shuffle([...FLASHCARDS]);
+function renderFC(){
+  const fc=allFC[fcIdx];
+  document.getElementById('fc-front').textContent=fc.front;
+  document.getElementById('fc-back').textContent=fc.back;
+  document.getElementById('fc-counter').textContent=`${fcIdx+1} / ${allFC.length}`;
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+function flipCard(){
+  document.getElementById('flashcard').classList.toggle('flipped');
+  playSound('flip');
+}
+function fcPrev(){fcIdx=(fcIdx-1+allFC.length)%allFC.length;renderFC();playSound('click')}
+function fcNext(){fcIdx=(fcIdx+1)%allFC.length;renderFC();playSound('click')}
+renderFC();
+
+// ═══════════════════════════════════════════════════
+// BIAS GRID
+// ═══════════════════════════════════════════════════
+function renderBiases(){
+  const grid=document.getElementById('biases-grid');
+  const shuffled=shuffle(BIASES);
+  shuffled.forEach(b=>{
+    const card=document.createElement('div');
+    card.className='bias-card reveal';
+    card.innerHTML=`<span class="emoji">${b.emoji}</span><div class="bias-name">${b.name}</div><div class="bias-preview">${b.preview}</div>`;
+    card.onclick=()=>openBiasModal(b);
+    grid.appendChild(card);
+    obs.observe(card);
+  });
+}
+function openBiasModal(b){
+  document.getElementById('d-emoji').textContent=b.emoji;
+  document.getElementById('d-name').textContent=b.name;
+  document.getElementById('d-desc').textContent=b.desc;
+  document.getElementById('d-example').innerHTML=`<strong>Example:</strong> ${b.example}`;
+  document.getElementById('bias-modal').classList.add('open');
+  playSound('click');
+}
+function closeBiasModal(){
+  document.getElementById('bias-modal').classList.remove('open');
+}
+document.getElementById('bias-modal').addEventListener('click',function(e){
+  if(e.target===this)closeBiasModal();
+});
+renderBiases();
+
+// ═══════════════════════════════════════════════════
+// KNOWLEDGE PATH
+// ═══════════════════════════════════════════════════
+function renderPath(){
+  const grid=document.getElementById('path-grid');
+  KNOWLEDGE_PATH.forEach(node=>{
+    const el=document.createElement('div');
+    el.className=`path-node ${node.status} ${node.status==='current'?'current-node':''} reveal`;
+    const statusText={unlocked:'✓ Unlocked',current:'▶ Current',locked:'🔒 Locked'};
+    const statusClass={unlocked:'status-done',current:'status-current',locked:'status-locked'};
+    el.innerHTML=`<div class="path-icon">${node.icon}</div><div class="path-title">${node.title}</div><div class="path-status ${statusClass[node.status]}">${statusText[node.status]}</div>`;
+    if(node.status!=='locked'){
+      el.onclick=()=>{playSound('click');el.style.transform='scale(.97)';setTimeout(()=>el.style.transform='',150)};
+    }
+    grid.appendChild(el);
+    obs.observe(el);
+  });
+}
+renderPath();
+
+// ═══════════════════════════════════════════════════
+// LEADERBOARD
+// ═══════════════════════════════════════════════════
+function renderLeaderboard(){
+  const table=document.getElementById('score-table');
+  table.innerHTML=`<div class="score-row" style="background:var(--bg2);font-weight:700;font-size:.78rem;font-family:'Space Mono',monospace;color:var(--text3)">
+    <div>#</div><div>Player</div><div>Bar</div><div>Pts</div></div>`;
+  LEADERBOARD.slice(0,6).forEach(e=>{
+    const rankClass=e.rank<=3?'top'+e.rank:'';
+    const maxPts=LEADERBOARD[0].pts||1;
+    const pct=Math.round((e.pts/maxPts)*100);
+    const row=document.createElement('div');
+    row.className='score-row'+(e.you?' your-score-row':'');
+    row.innerHTML=`<div class="score-rank ${rankClass}">${e.rank===1?'🥇':e.rank===2?'🥈':e.rank===3?'🥉':e.rank}</div>
+      <div class="score-name">${e.you?'⭐ You':e.name}</div>
+      <div><div class="score-bar-wrap"><div class="score-bar" style="width:${pct}%"></div></div></div>
+      <div class="score-pts">${e.pts.toLocaleString()}</div>`;
+    table.appendChild(row);
+  });
+}
+renderLeaderboard();
+
+// ═══════════════════════════════════════════════════
+// PARALLAX
+// ═══════════════════════════════════════════════════
+window.addEventListener('scroll',()=>{
+  const scrollY=window.scrollY;
+  document.querySelectorAll('.orb').forEach((orb,i)=>{
+    const speed=[.15,.1,.08][i]||.1;
+    orb.style.transform=`translateY(${scrollY*speed}px)`;
+  });
+  document.querySelectorAll('.float-card').forEach((card,i)=>{
+    const speed=[.08,.06,.12,.05][i]||.08;
+    card.style.transform=`translateY(${scrollY*speed}px)`;
+  });
+});
+
+// ═══════════════════════════════════════════════════
+// KEYBOARD
+// ═══════════════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  const map={1:0,2:1,3:2,4:3,KeyA:0,KeyB:1,KeyC:2,KeyD:3};
+  const idx=map[e.code]??map[e.key];
+  if(idx!==undefined && document.getElementById('question-screen').style.display!=='none'){
+    const btns=document.querySelectorAll('.option-btn');
+    if(btns[idx]&&!btns[idx].disabled) btns[idx].click();
+  }
+  if(e.code==='Space'&&document.getElementById('flashcard').closest('section')===document.getElementById('flashcard-section')){
+    flipCard();e.preventDefault();
+  }
+  if(e.code==='ArrowLeft') fcPrev();
+  if(e.code==='ArrowRight') fcNext();
+});
+
+// ═══════════════════════════════════════════════════
+// TOUCH SWIPE FOR FLASHCARDS
+// ═══════════════════════════════════════════════════
+let touchStartX=0;
+document.getElementById('flashcard').addEventListener('touchstart',e=>touchStartX=e.touches[0].clientX,{passive:true});
+document.getElementById('flashcard').addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-touchStartX;
+  if(Math.abs(dx)>50){if(dx<0)fcNext();else fcPrev();}
+  else flipCard();
+});
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+// Init reveal observer for new elements
+setTimeout(()=>{
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+},100);
+</script>
+</body>
+</html>
